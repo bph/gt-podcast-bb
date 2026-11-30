@@ -98,6 +98,12 @@ echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
     cd "$SVN_DIR"
 
+    # The GitHub asset workflow commits readme.txt/assets to SVN on every push
+    # to main, so the local checkout is often behind. Update first so the
+    # commit below doesn't fail with a conflict on trunk/readme.txt.
+    echo "🔄 Updating SVN checkout..."
+    svn update --accept theirs-full
+
     echo "📤 Adding tag directory to SVN..."
     # First add the tag directory itself
     svn add "tags/$VERSION" 2>/dev/null || true
@@ -106,9 +112,11 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
     # Add all files in trunk
     svn add --force trunk/* 2>/dev/null || true
 
-    echo "🗑️  Removing deleted files from SVN..."
-    # Handle deleted files (macOS compatible - without -r flag)
-    svn status | grep '^!' | awk '{print $2}' | while read file; do
+    echo "🗑️  Removing deleted files from SVN (trunk and tags/$VERSION only)..."
+    # Handle deleted files (macOS compatible - without -r flag).
+    # Limited to trunk/ and the new tag so assets/ (banners, icons) are never
+    # deleted here; those are managed by the GitHub asset workflow.
+    svn status trunk "tags/$VERSION" | grep '^!' | awk '{print $2}' | while read file; do
         if [ -n "$file" ]; then
             svn delete "$file" 2>/dev/null || true
         fi
