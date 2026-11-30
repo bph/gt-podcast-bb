@@ -3,7 +3,7 @@
  * Plugin Name:       Podcast data for block themes
  * Plugin URI:        https://icodeforapurpose.com/gt-podcast
  * Description:       Using Podcast meta data in Block Bindings and block variations, add custom social icons to Podcast directories and use it all in an archive template of your podcast. 
- * Version:           0.4.0
+ * Version:           0.4.1
  * Requires at least: 6.8
  * Requires PHP:      7.4
  * Author:            Birgit Pauli-Haack 
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** @var string GT_PODCAST_VERSION Plugin version number */
 if ( ! defined( 'GT_PODCAST_VERSION' ) ) {
-    define( 'GT_PODCAST_VERSION', '0.4.0' );
+    define( 'GT_PODCAST_VERSION', '0.4.1' );
 }
 
 /** @var string GT_PODCAST_PLUGIN_DIR Absolute path to plugin directory with trailing slash */
@@ -398,8 +398,6 @@ function gt_get_recording_date( $post_id ) {
  * Retrieves the 'audio_file' post meta value containing the URL to the
  * episode's downloadable audio file. Validates the URL before returning.
  *
- * Note: Contains debug code that should be removed in production.
- *
  * @since 0.3.6
  * @param int $post_id Post ID to retrieve the download link for
  * @return string|null Valid audio file URL or null if not found/invalid
@@ -407,28 +405,12 @@ function gt_get_recording_date( $post_id ) {
 function gt_get_download_link( $post_id ) {
     $download_link = get_post_meta( $post_id, 'audio_file', true );
 
-    // Debug via admin notice
-    if ( is_admin() ) {
-        $debug_msg = "GT Podcast Debug - Post ID: $post_id, Audio File: " . var_export( $download_link, true );
-        add_action( 'admin_notices', function() use ( $debug_msg ) {
-            echo '<div class="notice notice-info"><p>' . esc_html( $debug_msg ) . '</p></div>';
-        });
-    }
-
     if ( empty( $download_link ) ) {
         return null;
     }
 
     // Validate URL
     $validated = filter_var( $download_link, FILTER_VALIDATE_URL ) ? $download_link : null;
-
-    // Debug validation result
-    if ( is_admin() ) {
-        $validation_msg = "GT Podcast Debug - Validated URL: " . var_export( $validated, true );
-        add_action( 'admin_notices', function() use ( $validation_msg ) {
-            echo '<div class="notice notice-info"><p>' . esc_html( $validation_msg ) . '</p></div>';
-        });
-    }
 
     return $validated;
 }
