@@ -7,6 +7,9 @@ name: Update WP.org plugin assets
 #   SVN_USERNAME — wordpress.org committer username
 #   SVN_PASSWORD — wordpress.org password (Application Password recommended)
 #
+# Keep ALL wordpress.org assets (icons, banners, screenshots) in .wordpress-org/.
+# A guard step fails the run if a file on SVN would be deleted by the sync.
+#
 # Triggers on push to main when only assets or readme.txt change. Plugin code
 # releases are handled separately (manual SVN deploy from svn-local/).
 
@@ -24,6 +27,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+
+      # The sync below mirrors .wordpress-org/ exactly: any file that exists in
+      # SVN /assets/ but not in .wordpress-org/ gets deleted on wordpress.org.
+      # Stop before that happens so banners/screenshots can't vanish silently.
+      - name: Guard against deleting WP.org assets
+        run: |
+          set -euo pipefail
+          slug="${GITHUB_REPOSITORY#*/}"
+          remote=$(curl -fsSL "https://plugins.svn.wordpress.org/${slug}/assets/" \
+            | grep -oE 'href="[^"/?]+"' | sed -E 's/^href="(.*)"$/\1/' | sort)
+          missing=""
+          for f in $remote; do
+            [ -e ".wordpress-org/$f" ] || missing="$missing $f"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::These files are on wordpress.org (SVN assets/) but not in .wordpress-org/, so the sync would delete them:$missing"
+            echo "Add them to .wordpress-org/ (or remove them from SVN on purpose) and re-run."
+            exit 1
+          fi
+          echo "All $(echo "$remote" | wc -w | tr -d ' ') SVN assets are present in .wordpress-org/."
 
       - name: Sync assets and readme to WP.org SVN
         uses: 10up/action-wordpress-plugin-asset-update@stable
