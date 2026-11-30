@@ -3,8 +3,8 @@ Contributors: bph
 Donate link: https://ko-fi.com/paulchenhaack
 Tags: podcast, block-bindings, block-editor, gutenberg, episode
 Requires at least: 6.8
-Tested up to: 7.1
-Stable tag: 0.4.0
+Tested up to: 7.2
+Stable tag: 0.4.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -66,12 +66,17 @@ When something doesn't render the way you expect, this chart helps you decide wh
 === Installation ===
 1. Upload the plugin files to the `/wp-content/plugins/gt-podcast-bb` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress.
-3. The plugin requires Seriously Simple Podcasting plugin and Gutenberg plugin 21.1 or higher to be installed and activated.
+3. The plugin requires the Seriously Simple Podcasting plugin to be installed and activated. Audio and video bindings need WordPress 6.9 or higher (or the Gutenberg plugin 21.1+ on older versions).
 4. Use the block bindings in your block editor to access episode and podcast data.    
 5. Use the social icon links to link to your podcast on popular directories.
 6. Use the template to create an archive page for your podcast using the social icons and the block bindings. 
 
 === Changelog ===
+= 0.4.1 =
+* Removed: leftover debug admin notices ("GT Podcast Debug") from the audio file binding.
+* Changed: installation notes no longer list the Gutenberg plugin as required on WordPress 6.9+.
+* Tested up to WordPress 7.2.
+
 = 0.4.0 =
 * Added: `subscribe_url` binding on the `episode-data` source — populates each `wp:social-link` from SSP's Feed Details subscribe URLs. Auto-derives the SSP option key from the block's own `service` attribute via a filterable map (`gt_podcast_ssp_service_map`), so no arg is needed for common services.
 * Added: new episode-data keys: `podcast_title`, `podcast_subtitle`, `podcast_author`, `podcast_owner_name`, `podcast_owner_email`, `podcast_copyright`, `podcast_language`.
